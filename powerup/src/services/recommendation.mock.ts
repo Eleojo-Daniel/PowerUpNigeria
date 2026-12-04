@@ -3,6 +3,7 @@
 // package sizes and prices are NOT real. The real calculation will live in the backend and use rules
 // checked by a qualified installer. The pages only display what this service returns, so replacing
 // these functions with API calls should not require page changes.
+import { getSessionMock } from "@/services/auth.mock";
 import type { Assessment } from "@/types/assessment";
 import type { Coverage, QuoteLine, Recommendation, SystemOption, VerificationRequest } from "@/types/recommendation";
 
@@ -48,6 +49,15 @@ function buildOption(id: SystemOption["id"], title: string, tier: Tier, covered:
   };
 }
 
+function cover(tier: Tier, ordered: Item[]) {
+  const covered: Item[] = [], left: Item[] = [];
+  for (const i of ordered) {
+    const next = [...covered, i];
+    if (connected(next) * SIMULTANEOUS <= tier.inverterW && daily(next) <= tier.pvW * SUN_HOURS) covered.push(i); else left.push(i);
+  }
+  return { covered, left };
+}
+
 export async function getRecommendationMock(a: Assessment): Promise<Recommendation> {
   await wait(900); // simulates the engine running
   const peak = connected(a.items) * SIMULTANEOUS;
@@ -71,14 +81,20 @@ export async function getRecommendationMock(a: Assessment): Promise<Recommendati
       const tier = [...TIERS].reverse().find((t) => t.price <= a.budgetMax!);
       if (!tier) status = "below_minimum";
       else {
-        const covered: Item[] = [], left: Item[] = [];
-        for (const i of ordered) {
-          const next = [...covered, i];
-          if (connected(next) * SIMULTANEOUS <= tier.inverterW && daily(next) <= tier.pvW * SUN_HOURS) covered.push(i); else left.push(i);
-        }
+        const { covered, left } = cover(tier, ordered);
         if (covered.length === 0) status = "below_minimum";
         else { status = "below_full"; budget = buildOption("budget", "Fits your budget", tier, covered, left, false); }
       }
+    }
+  }
+
+  // Budget too low: still show the smallest package that could run the priority appliances.
+  let startingPackage: SystemOption | null = null;
+  if (status === "below_minimum") {
+    const t = TIERS.find((x) => x.price === smallestNgn);
+    if (t) {
+      const { covered, left } = cover(t, ordered);
+      if (covered.length > 0) startingPackage = buildOption("starter", "Smallest starting package", t, covered, left, false);
     }
   }
 
@@ -91,7 +107,7 @@ export async function getRecommendationMock(a: Assessment): Promise<Recommendati
 
   return {
     assessmentId: a.id, algorithmVersion: "MOCK-0.1", generatedAt: new Date().toISOString(),
-    budgetStatus: status, budgetMax: a.budgetMax, smallestPackageNgn: smallestNgn, full, budget,
+    budgetStatus: status, budgetMax: a.budgetMax, smallestPackageNgn: smallestNgn, full, budget, startingPackage,
     assumptions: [
       `About ${SIMULTANEOUS * 100}% of your connected load is assumed to run at the same time.`,
       `About ${SUN_HOURS} hours of useful sunlight a day is assumed.`,
@@ -110,10 +126,10 @@ export function getVerificationMock(id: string): VerificationRequest | null {
   try { const raw = window.localStorage.getItem(VKEY(id)); return raw ? JSON.parse(raw) : null; } catch { return null; }
 }
 
-export async function requestVerificationMock(input: { assessmentId: string; optionId: "full" | "budget"; consentGiven: boolean }): Promise<VerificationRequest> {
+export async function requestVerificationMock(input: { assessmentId: string; optionId: "full" | "budget" | "starter"; consentGiven: boolean }): Promise<VerificationRequest> {
   await wait(700);
   if (!input.consentGiven) throw new Error("Consent is required.");
-  const req: VerificationRequest = { assessmentId: input.assessmentId, optionId: input.optionId, consentGiven: true, requestedAt: new Date().toISOString(), status: "awaiting_installer" };
+  const req: VerificationRequest = { assessmentId: input.assessmentId, optionId: input.optionId, consentGiven: true, customer: (() => { const s = getSessionMock(); return s ? { fullName: s.fullName, email: s.email, phone: s.phone } : undefined; })(), requestedAt: new Date().toISOString(), status: "awaiting_installer" };
   window.localStorage.setItem(VKEY(input.assessmentId), JSON.stringify(req));
   return req;
 }

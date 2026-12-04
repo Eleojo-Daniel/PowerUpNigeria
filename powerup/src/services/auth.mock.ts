@@ -3,7 +3,7 @@
 // Pages only use the functions below, so the pages should not need to change.
 
 export type Role = "customer" | "installer";
-export type Session = { fullName: string; email: string; role: Role };
+export type Session = { fullName: string; email: string; role: Role; phone?: string };
 
 const KEY = "powerup_mock_session";
 
@@ -36,7 +36,7 @@ export async function registerMock(input: {
   password: string;
 }): Promise<Session> {
   await wait(600); // simulates a network request
-  const session: Session = { fullName: input.fullName.trim(), email: input.email.trim().toLowerCase(), role: "customer" };
+  const session: Session = { fullName: input.fullName.trim(), email: input.email.trim().toLowerCase(), role: "customer", phone: input.phone };
   save(session);
   return session;
 }

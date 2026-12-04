@@ -2,7 +2,7 @@ export type Coverage = { name: string; quantity: number; essential: boolean };
 export type QuoteLine = { description: string; amount: number };
 
 export type SystemOption = {
-  id: "full" | "budget";
+  id: "full" | "budget" | "starter";
   title: string;
   inverterW: number;
   batteryWh: number;
@@ -26,14 +26,16 @@ export type Recommendation = {
   smallestPackageNgn: number;
   full: SystemOption;
   budget: SystemOption | null;
+  startingPackage: SystemOption | null; // shown when the budget is below the smallest package
   assumptions: string[];
   warnings: string[];
 };
 
 export type VerificationRequest = {
   assessmentId: string;
-  optionId: "full" | "budget";
+  optionId: "full" | "budget" | "starter";
   consentGiven: true;
+  customer?: { fullName: string; email: string; phone?: string }; // shared only because the customer consented
   requestedAt: string;
   status: "awaiting_installer";
 };
