@@ -6,3 +6,7 @@ export function formatNaira(amount: number): string {
     maximumFractionDigits: 0,
   }).format(amount);
 }
+
+// Capacity helpers. formatKw(3000) -> "3 kW", formatKwh(4800) -> "4.8 kWh"
+export const formatKw = (w: number) => `${+(w / 1000).toFixed(1)} kW`;
+export const formatKwh = (wh: number) => `${+(wh / 1000).toFixed(1)} kWh`;
