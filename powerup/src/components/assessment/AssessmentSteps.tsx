@@ -7,7 +7,7 @@ import { formatNaira } from "@/lib/format";
 import { NIGERIAN_STATES } from "@/lib/nigeria";
 import type { Errors } from "@/lib/assessmentValidation";
 import {
-  GRID_SUPPLY_LABELS, PERIOD_LABELS, PROPERTY_TYPE_LABELS,
+  BEDROOM_LABELS, GRID_SUPPLY_LABELS, PERIOD_LABELS, PROPERTY_TYPE_LABELS,
   type ApplianceCatalogueItem, type ApplianceDraft, type AssessmentDraft, type UsagePeriod,
 } from "@/types/assessment";
 
@@ -23,6 +23,7 @@ export function StepProperty({ draft, update, errors }: StepProps) {
       <FormField id="city" label="City or town" value={draft.city} onChange={(e) => update({ city: e.target.value })} error={errors.city} autoComplete="address-level2" />
       <FormField id="area" label="Area or neighbourhood" hint="For example: Lekki Phase 1, Wuse 2, GRA." value={draft.area} onChange={(e) => update({ area: e.target.value })} error={errors.area} />
       <SelectField id="propertyType" label="Property type" value={draft.propertyType} onChange={(e) => update({ propertyType: e.target.value as AssessmentDraft["propertyType"] })} placeholder="Choose property type" options={toOptions(PROPERTY_TYPE_LABELS)} error={errors.propertyType} />
+      <SelectField id="bedrooms" label="Number of bedrooms" value={draft.bedrooms} onChange={(e) => update({ bedrooms: e.target.value as AssessmentDraft["bedrooms"] })} placeholder="Choose number of bedrooms" options={toOptions(BEDROOM_LABELS)} error={errors.bedrooms} />
       <SelectField id="gridSupply" label="How much electricity do you get from the grid?" value={draft.gridSupply} onChange={(e) => update({ gridSupply: e.target.value as AssessmentDraft["gridSupply"] })} placeholder="Choose one" options={toOptions(GRID_SUPPLY_LABELS)} error={errors.gridSupply} />
     </div>
   );
@@ -151,7 +152,7 @@ export function StepReview({ draft, goTo }: { draft: AssessmentDraft; goTo: (ste
         <div className="flex items-center justify-between"><h3 id="rv-property" className="font-display text-lg font-semibold text-emerald-950">Property</h3>{editBtn(0, "Edit property")}</div>
         <dl className="mt-3 grid gap-x-8 gap-y-2 sm:grid-cols-2">
           <div><dt className="text-sm text-slate-600">Location</dt><dd>{draft.area}, {draft.city}, {draft.state}</dd></div>
-          <div><dt className="text-sm text-slate-600">Property type</dt><dd>{draft.propertyType && PROPERTY_TYPE_LABELS[draft.propertyType]}</dd></div>
+          <div><dt className="text-sm text-slate-600">Property type</dt><dd>{draft.propertyType && PROPERTY_TYPE_LABELS[draft.propertyType]}{draft.bedrooms && `, ${BEDROOM_LABELS[draft.bedrooms]}`}</dd></div>
           <div><dt className="text-sm text-slate-600">Grid supply</dt><dd>{draft.gridSupply && GRID_SUPPLY_LABELS[draft.gridSupply]}</dd></div>
         </dl>
       </section>

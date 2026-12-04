@@ -8,10 +8,10 @@ import SiteFooter from "@/components/layout/SiteFooter";
 import PreliminaryBanner from "@/components/status/PreliminaryBanner";
 import SystemOptionCard from "@/components/results/SystemOptionCard";
 import { formatNaira } from "@/lib/format";
-import { getAssessmentMock } from "@/services/assessment.mock";
+import { clearDraftMock, getAssessmentMock } from "@/services/assessment.mock";
 import { isLoggedInMock } from "@/services/auth.mock";
 import { getRecommendationMock, getVerificationMock, requestVerificationMock } from "@/services/recommendation.mock";
-import { GRID_SUPPLY_LABELS, type Assessment } from "@/types/assessment";
+import { BEDROOM_LABELS, GRID_SUPPLY_LABELS, type Assessment } from "@/types/assessment";
 import type { Recommendation, VerificationRequest } from "@/types/recommendation";
 
 const ring = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500";
@@ -91,7 +91,7 @@ export default function ResultsPage() {
         <header>
           <h1 className="font-display text-3xl font-bold text-emerald-950">Your preliminary recommendation</h1>
           <p className="mt-2 text-slate-700">
-            {assessment.area}, {assessment.city}, {assessment.state} · {assessment.items.length} appliances · {assessment.backupHours} hours backup wanted · Grid: {GRID_SUPPLY_LABELS[assessment.gridSupply]}
+            {assessment.area}, {assessment.city}, {assessment.state} · {assessment.bedrooms ? BEDROOM_LABELS[assessment.bedrooms] + " · " : ""}{assessment.items.length} appliances · {assessment.backupHours} hours backup wanted · Grid: {GRID_SUPPLY_LABELS[assessment.gridSupply]}
           </p>
         </header>
         <PreliminaryBanner />
@@ -141,7 +141,12 @@ export default function ResultsPage() {
             </>
           )}
         </section>
-        <p className="text-center"><Link href="/assessment" className="font-medium text-emerald-900 underline">Start a new assessment</Link></p>
+        <div className="flex flex-col items-center gap-2 text-center">
+          {verification
+            ? <p className="text-sm text-slate-700">Your request has been sent, so these answers are locked while the installer reviews them.</p>
+            : <Link href="/assessment" className="font-semibold text-emerald-900 underline">Edit my answers</Link>}
+          <Link href="/assessment" onClick={clearDraftMock} className="text-sm text-slate-700 underline">Start a new assessment</Link>
+        </div>
       </div>
     );
   }

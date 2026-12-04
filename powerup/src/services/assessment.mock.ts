@@ -17,6 +17,10 @@ export function saveDraftMock(draft: AssessmentDraft) {
   try { window.localStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch { /* storage full or blocked: ignore */ }
 }
 
+export function clearDraftMock() {
+  try { window.localStorage.removeItem(DRAFT_KEY); } catch { /* ignore */ }
+}
+
 export async function submitAssessmentMock(d: AssessmentDraft): Promise<Assessment> {
   await new Promise((r) => setTimeout(r, 700));
   const toNum = (s: string) => (s.trim() === "" ? null : Number(s));
@@ -25,6 +29,7 @@ export async function submitAssessmentMock(d: AssessmentDraft): Promise<Assessme
     createdAt: new Date().toISOString(),
     state: d.state, city: d.city.trim(), area: d.area.trim(),
     propertyType: d.propertyType as Assessment["propertyType"],
+    bedrooms: d.bedrooms as Assessment["bedrooms"],
     gridSupply: d.gridSupply as Assessment["gridSupply"],
     items: d.items.map((i) => ({
       name: i.name.trim(), quantity: Number(i.quantity), ratedWatts: Number(i.ratedWatts),
@@ -35,7 +40,7 @@ export async function submitAssessmentMock(d: AssessmentDraft): Promise<Assessme
     notes: d.notes.trim(),
   };
   window.localStorage.setItem(ITEM_KEY(assessment.id), JSON.stringify(assessment));
-  window.localStorage.removeItem(DRAFT_KEY);
+  // The draft is kept on purpose, so the user can come back and edit their answers.
   return assessment;
 }
 

@@ -10,6 +10,7 @@ export function validateProperty(d: AssessmentDraft): Errors {
   if (d.city.trim().length < 2) e.city = "Enter your city or town.";
   if (d.area.trim().length < 2) e.area = "Enter your area or neighbourhood.";
   if (!d.propertyType) e.propertyType = "Choose your property type.";
+  if (!d.bedrooms) e.bedrooms = "Choose the number of bedrooms.";
   if (!d.gridSupply) e.gridSupply = "Choose how reliable your grid supply is.";
   return e;
 }

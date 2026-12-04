@@ -1,13 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import SiteHeader from "@/components/layout/SiteHeader";
 import SiteFooter from "@/components/layout/SiteFooter";
 import { StepAppliances, StepBackup, StepProperty, StepReview } from "@/components/assessment/AssessmentSteps";
 import { validators, type Errors } from "@/lib/assessmentValidation";
 import { getApplianceCatalogueMock } from "@/services/appliances.mock";
-import { loadDraftMock, saveDraftMock, submitAssessmentMock } from "@/services/assessment.mock";
+import { clearDraftMock, loadDraftMock, saveDraftMock, submitAssessmentMock } from "@/services/assessment.mock";
 import { isLoggedInMock } from "@/services/auth.mock";
 import { EMPTY_DRAFT, type ApplianceCatalogueItem, type AssessmentDraft } from "@/types/assessment";
 
@@ -21,6 +21,8 @@ const ring = "focus-visible:outline focus-visible:outline-2 focus-visible:outlin
 
 export default function AssessmentPage() {
   const router = useRouter();
+  const pathname = usePathname();
+  const [confirmClear, setConfirmClear] = useState(false);
   const [ready, setReady] = useState(false);
   const [draft, setDraft] = useState<AssessmentDraft>(EMPTY_DRAFT);
   const [step, setStep] = useState(0);
@@ -50,6 +52,14 @@ export default function AssessmentPage() {
 
   // Move keyboard and screen-reader focus to the new step heading.
   useEffect(() => { headingRef.current?.focus(); }, [step]);
+
+  // Coming back with the browser Back button must never leave the button stuck on "Submitting...".
+  useEffect(() => { if (pathname === "/assessment") setSubmitting(false); }, [pathname]);
+
+  function startOver() {
+    if (!confirmClear) { setConfirmClear(true); return; }
+    clearDraftMock(); setDraft(EMPTY_DRAFT); setErrors({}); setStep(0); setConfirmClear(false);
+  }
 
   const update = (patch: Partial<AssessmentDraft>) => {
     setDraft((d) => ({ ...d, ...patch }));
@@ -119,6 +129,7 @@ export default function AssessmentPage() {
             </div>
           </div>
           <p className="mt-4 text-center text-sm text-slate-600">Your answers are saved on this device as you go.</p>
+          <p className="mt-2 text-center"><button type="button" onClick={startOver} className="text-sm text-slate-700 underline">{confirmClear ? "Click again to clear all answers" : "Clear my answers and start over"}</button></p>
         </div>
       </main>
       <SiteFooter />

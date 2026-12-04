@@ -40,6 +40,7 @@ export type AssessmentDraft = {
   city: string;
   area: string;
   propertyType: PropertyType | "";
+  bedrooms: Bedrooms | "";
   gridSupply: GridSupply | "";
   items: ApplianceDraft[];
   backupHours: string;
@@ -49,7 +50,7 @@ export type AssessmentDraft = {
 };
 
 export const EMPTY_DRAFT: AssessmentDraft = {
-  state: "", city: "", area: "", propertyType: "", gridSupply: "",
+  state: "", city: "", area: "", propertyType: "", bedrooms: "", gridSupply: "",
   items: [], backupHours: "", budgetMin: "", budgetMax: "", notes: "",
 };
 
@@ -58,6 +59,7 @@ export type Assessment = {
   createdAt: string;
   state: string; city: string; area: string;
   propertyType: PropertyType;
+  bedrooms: Bedrooms;
   gridSupply: GridSupply;
   items: { name: string; quantity: number; ratedWatts: number; surgeWatts?: number; hoursPerDay: number; period: UsagePeriod; essential: boolean }[];
   backupHours: number;
@@ -73,4 +75,15 @@ export type ApplianceCatalogueItem = {
   defaultWatts: number;
   defaultSurgeWatts?: number;
   defaultHours: number;
+};
+
+export type Bedrooms = "studio" | "1" | "2" | "3" | "4" | "5_plus";
+
+export const BEDROOM_LABELS: Record<Bedrooms, string> = {
+  studio: "Self-contained / studio",
+  "1": "1 bedroom",
+  "2": "2 bedrooms",
+  "3": "3 bedrooms",
+  "4": "4 bedrooms",
+  "5_plus": "5 or more bedrooms",
 };
